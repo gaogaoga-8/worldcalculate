@@ -47,6 +47,11 @@ expect("日柱纳音", chartNoon.pillars[2].nayin, "天上火");
 expect("日子星运", chartNoon.pillars[2].stage, "帝旺");
 expect("男命首运", chartNoon.dayun.steps[0].text, "乙亥");
 expect("男命逆排", chartNoon.dayun.forward ? "顺" : "逆", "逆");
+expect("童限起年", String(chartNoon.dayun.childhood.startYear), "2000");
+expect("流年起点", `${chartNoon.flowYears[0].year}${chartNoon.flowYears[0].text}`, "2000庚辰");
+expect("流年百年", String(chartNoon.flowYears.length), "101");
+const lastYun = chartNoon.dayun.steps.at(-1);
+expect("大运过百年", lastYun && lastYun.startAgeMonths + 120 >= 1200 ? "yes" : "no", "yes");
 
 const female = buildChart({ ...noon, gender: "female" }, { ziHour: "early" });
 expect("女命首运", female.dayun.steps[0].text, "丁丑");

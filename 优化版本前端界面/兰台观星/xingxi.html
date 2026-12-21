@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN" class="is-booting">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#070814" />
+    <title>七政 · 星河</title>
+    <style>
+      html,
+      body {
+        background: #070814;
+      }
+      .gate {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        display: grid;
+        justify-items: center;
+        align-content: end;
+        padding-bottom: 18vh;
+        background: #070814;
+        color: #ece4d2;
+      }
+      .gate-mark {
+        margin: 0 0 1rem;
+        font-family: KaiTi, STKaiti, serif;
+        letter-spacing: 0.5em;
+        font-size: 0.82rem;
+      }
+      .gate-bar {
+        width: min(11.6rem, 46vw);
+        height: 1px;
+        overflow: hidden;
+        background: rgba(214, 170, 96, 0.2);
+      }
+      .gate-fill {
+        display: block;
+        width: 8%;
+        height: 100%;
+        background: #d6aa60;
+      }
+    </style>
+  </head>
+  <body class="xingxi">
+    <div id="gate" class="gate">
+      <p class="gate-mark">七政</p>
+      <div class="gate-bar"><i class="gate-fill"></i></div>
+    </div>
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <div id="world-labels" aria-hidden="true"></div>
+
+    <main>
+      <article class="card card--guide" data-scene="0">
+        <p class="guide-kicker">七政</p>
+        <p class="lead">日、月、五星，各放着你的一件事。</p>
+        <p class="lead">亮着的进得去。读完一宫，下一颗才会亮。</p>
+        <p class="guide-acts">
+          <button type="button" id="weights-open">六宫轻重</button>
+          <button type="button" id="replay">重看序章</button>
+        </p>
+      </article>
+      <article class="card" data-scene="1">
+        <h1>本命</h1>
+        <p class="also">日</p>
+        <p class="gloss">自身、性情、一生底色</p>
+        <p class="lead">万象之主。暖金，星河从这里展开。</p>
+      </article>
+      <article class="card" data-scene="2">
+        <h1>夫妻</h1>
+        <p class="also">月</p>
+        <p class="gloss">婚姻、伴侣、相处</p>
+        <p class="lead">太阴。冷玉，兰台看见的那一轮。</p>
+      </article>
+      <article class="card" data-scene="3">
+        <h1>命宫</h1>
+        <p class="also">辰星</p>
+        <p class="gloss">格局、方向、为人处世</p>
+        <p class="lead">五星之疾。小、冷，一闪即过。</p>
+      </article>
+      <article class="card" data-scene="4">
+        <h1>子女</h1>
+        <p class="also">太白</p>
+        <p class="gloss">孩子、宠物、创造欲</p>
+        <p class="lead">五星之明。尘雾里最亮的那一颗。</p>
+      </article>
+      <article class="card" data-scene="5">
+        <h1>疾厄</h1>
+        <p class="also">荧惑</p>
+        <p class="gloss">身体、灾病、损耗</p>
+        <p class="lead">五星之变。玫瑰尘雾，行无常处。</p>
+      </article>
+      <article class="card" data-scene="6">
+        <h1>官禄</h1>
+        <p class="also">岁星</p>
+        <p class="gloss">事业、名声、权责</p>
+        <p class="lead">五星之德。青白而大，走得最慢。</p>
+      </article>
+      <article class="card" data-scene="7">
+        <h1>财帛</h1>
+        <p class="also">填星</p>
+        <p class="gloss">钱财、产业、来路</p>
+        <p class="lead">五星之守。暖赭薄环，落在星臂尽头。</p>
+      </article>
+    </main>
+
+    <nav class="rail" aria-label="七政">
+      <button type="button" data-go="0"><b>系</b></button>
+      <button type="button" data-go="1"><b>日</b></button>
+      <button type="button" data-go="2"><b>月</b></button>
+      <button type="button" data-go="3"><b>辰</b></button>
+      <button type="button" data-go="4"><b>白</b></button>
+      <button type="button" data-go="5"><b>荧</b></button>
+      <button type="button" data-go="6"><b>岁</b></button>
+      <button type="button" data-go="7"><b>填</b></button>
+    </nav>
+
+    <section id="inner" data-lenis-prevent hidden>
+      <canvas id="inner-sky" aria-hidden="true"></canvas>
+      <button type="button" id="inner-back">返回</button>
+      <p class="inner-name"></p>
+      <div class="inner-plate">
+        <div id="inner-tabs" hidden>
+          <button type="button" data-tab="chat" class="is-on">对话</button>
+          <button type="button" data-tab="chart">命盘</button>
+          <button type="button" data-tab="persona">人格</button>
+        </div>
+        <div id="inner-reading" class="inner-prose"></div>
+        <div id="inner-chart" hidden></div>
+        <div id="inner-persona" class="inner-prose" hidden></div>
+        <form id="inner-chat" hidden>
+          <div id="chat-log"></div>
+          <div class="chat-row">
+            <input id="chat-input" type="text" maxlength="400" autocomplete="off" placeholder="跟本命说…" />
+            <button id="chat-send" type="submit">送出</button>
+          </div>
+        </form>
+      </div>
+    </section>
+    <div id="veil" aria-hidden="true">
+      <div class="gate-copy">
+        <p class="gate-mark">观星</p>
+        <div class="gate-bar"><i class="gate-fill"></i></div>
+      </div>
+    </div>
+
+    <div id="prologue" hidden>
+      <div class="pro-copy is-out" aria-live="polite">
+        <p class="pro-kicker"></p>
+        <p class="pro-word"></p>
+        <div class="pro-lines"></div>
+        <p class="pro-tap" aria-hidden="true">轻点，往下看</p>
+      </div>
+      <button type="button" class="pro-ring" aria-label="进入这一宫"></button>
+      <button type="button" class="pro-skip">略过</button>
+      <p class="pro-hint" hidden>看完这一宫，点「返回」回到星系。</p>
+    </div>
+    <section id="weights" data-lenis-prevent hidden aria-label="六宫轻重">
+      <div class="wt-body">
+        <figure class="wt-fig">
+          <svg role="img" aria-label="六宫轻重图"></svg>
+          <figcaption>
+            <span><i class="wt-key wt-sheng"></i>相生</span>
+            <span><i class="wt-key wt-ke"></i>相克</span>
+            <span><i class="wt-key wt-tong"></i>同路</span>
+          </figcaption>
+        </figure>
+        <div class="wt-copy">
+          <p class="wt-kicker">六宫轻重</p>
+          <h2 class="wt-top"><span>此生最重的一件</span><b></b></h2>
+          <p class="wt-theme"></p>
+          <ul class="wt-links"></ul>
+          <div class="wt-act">
+            <button type="button" class="wt-go"></button>
+            <button type="button" class="wt-other">我想先问别的</button>
+          </div>
+          <div class="wt-ask" hidden>
+            <p>你最想先问哪一件</p>
+            <div class="wt-chips"></div>
+            <button type="button" class="wt-back"></button>
+          </div>
+          <button type="button" class="wt-close" hidden>合上</button>
+          <p class="wt-note">轻重和牵连按盘上十神之力算出，同一张盘永远是同一组数。</p>
+        </div>
+      </div>
+    </section>
+    <p id="note" hidden></p>
+    <p id="fallback" hidden>这台设备没有启用 WebGL，星河放不出来。</p>
+    <div id="track" aria-hidden="true"></div>
+    <script type="module" src="/src/xingxi/main.ts"></script>
+  </body>
+</html>

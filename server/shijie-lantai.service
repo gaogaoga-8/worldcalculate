@@ -1,0 +1,16 @@
+[Unit]
+Description=Shijie Suanfa lantai records
+After=network.target
+
+[Service]
+ExecStart=/opt/node-v24/bin/node /opt/shijie-suanfa/lantai-host.mjs
+Restart=on-failure
+User=www-data
+Environment=PORT=4175
+Environment=LANTAI_DB=/var/lib/shijie-suanfa/lantai.sqlite
+Environment=APP_ORIGIN=https://aiching.top,https://www.aiching.top
+Environment=COOKIE_SECURE=1
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

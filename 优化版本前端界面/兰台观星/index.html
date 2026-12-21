@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN" class="is-booting">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#070814" />
+    <title>兰台观星</title>
+    <style>
+      html,
+      body {
+        background: #070814;
+      }
+      .gate {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        display: grid;
+        justify-items: center;
+        align-content: end;
+        padding-bottom: 18vh;
+        background: #070814;
+        color: #ece4d2;
+      }
+      .gate-mark {
+        margin: 0 0 1rem;
+        font-family: KaiTi, STKaiti, serif;
+        letter-spacing: 0.5em;
+        font-size: 0.82rem;
+      }
+      .gate-bar {
+        width: min(11.6rem, 46vw);
+        height: 1px;
+        overflow: hidden;
+        background: rgba(214, 170, 96, 0.2);
+      }
+      .gate-fill {
+        display: block;
+        width: 8%;
+        height: 100%;
+        background: #d6aa60;
+      }
+    </style>
+  </head>
+  <body class="film">
+    <div id="gate" class="gate">
+      <p class="gate-mark">兰台</p>
+      <div class="gate-bar"><i class="gate-fill"></i></div>
+    </div>
+    <video
+      id="source"
+      src="./film/terrace-night-push-1080.mp4"
+      muted
+      playsinline
+      webkit-playsinline
+      preload="auto"
+      aria-hidden="true"
+    ></video>
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <div id="star-hot" hidden>
+      <div id="star-peek" hidden>
+        <canvas id="star-peek-stage" aria-hidden="true"></canvas>
+      </div>
+      <button class="star-entry" id="star-entry" type="button">观星</button>
+    </div>
+    <button class="star-entry" id="mail-entry" type="button" hidden>来信</button>
+    <p class="film-hint" id="film-hint" hidden>点击观星，看你的行星系</p>
+    <p id="fallback" hidden>这段运镜在这台设备上放不出来。</p>
+    <div id="track"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

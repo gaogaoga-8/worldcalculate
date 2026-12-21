@@ -1,0 +1,62 @@
+html.is-booting {
+  overflow: hidden;
+}
+
+.gate,
+#veil .gate-copy {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 1.05rem;
+  padding-bottom: calc(18vh + env(safe-area-inset-bottom, 0px));
+  font-family: var(--kai, "STKaiti", "KaiTi", "Kaiti SC", "楷体", serif);
+  color: rgb(236 228 210 / 0.78);
+  pointer-events: none;
+}
+
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: #070814;
+  pointer-events: auto;
+  transition: opacity 0.55s ease, visibility 0.55s ease;
+}
+
+.gate.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.gate-mark {
+  margin: 0;
+  font-size: 0.82rem;
+  letter-spacing: 0.5em;
+  line-height: 1;
+}
+
+.gate-bar {
+  width: min(11.6rem, 46vw);
+  height: 1px;
+  overflow: hidden;
+  background: rgb(214 170 96 / 0.2);
+}
+
+.gate-fill {
+  display: block;
+  width: 8%;
+  height: 100%;
+  background: rgb(214 170 96 / 0.92);
+}
+
+#veil .gate-copy {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+#veil.is-loading .gate-copy {
+  opacity: 1;
+}

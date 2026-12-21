@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN" class="is-booting">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#070814" />
+    <title>生辰</title>
+    <style>
+      html,
+      body {
+        background: #070814;
+      }
+      .gate {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        display: grid;
+        justify-items: center;
+        align-content: end;
+        padding-bottom: 18vh;
+        background: #070814;
+        color: #ece4d2;
+      }
+      .gate-mark {
+        margin: 0 0 1rem;
+        font-family: KaiTi, STKaiti, serif;
+        letter-spacing: 0.5em;
+        font-size: 0.82rem;
+      }
+      .gate-bar {
+        width: min(11.6rem, 46vw);
+        height: 1px;
+        overflow: hidden;
+        background: rgba(214, 170, 96, 0.2);
+      }
+      .gate-fill {
+        display: block;
+        width: 8%;
+        height: 100%;
+        background: #d6aa60;
+      }
+    </style>
+  </head>
+  <body class="birth">
+    <div id="gate" class="gate">
+      <p class="gate-mark">生辰</p>
+      <div class="gate-bar"><i class="gate-fill"></i></div>
+    </div>
+    <a class="birth-back" href="./index.html">回台</a>
+    <form id="birth-form" class="birth-sheet" autocomplete="off">
+      <header>
+        <p class="birth-kicker">兰台</p>
+        <h1>生辰</h1>
+      </header>
+
+      <label class="field">
+        <span>昵称</span>
+        <input id="name" name="name" type="text" required maxlength="20" placeholder="怎么称呼你" />
+      </label>
+
+      <fieldset class="field gender">
+        <legend>性别</legend>
+        <label><input type="radio" name="gender" value="female" required /> 女</label>
+        <label><input type="radio" name="gender" value="male" /> 男</label>
+      </fieldset>
+
+      <div class="row">
+        <label class="field">
+          <span>年</span>
+          <select id="year" name="year" required></select>
+        </label>
+        <label class="field">
+          <span>月</span>
+          <select id="month" name="month" required></select>
+        </label>
+        <label class="field">
+          <span>日</span>
+          <select id="day" name="day" required></select>
+        </label>
+      </div>
+
+      <div class="row">
+        <label class="field">
+          <span>时</span>
+          <select id="hour" name="hour"></select>
+        </label>
+        <label class="field">
+          <span>分（可选）</span>
+          <select id="minute" name="minute"></select>
+        </label>
+      </div>
+
+      <label class="check">
+        <input id="unknown" name="unknown" type="checkbox" />
+        时间不详
+      </label>
+
+      <div class="row">
+        <label class="field">
+          <span>国家</span>
+          <select id="country" name="country" required>
+            <option value="">请选择</option>
+            <option value="CN">中国</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>省</span>
+          <select id="province" name="province" required disabled></select>
+        </label>
+        <label class="field">
+          <span>市</span>
+          <select id="city" name="city" required disabled></select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>MBTI</span>
+        <select id="mbti" name="mbti" required></select>
+      </label>
+
+      <p class="birth-keep">下次回来用用户名和暗号。</p>
+      <div class="row pair">
+        <label class="field">
+          <span>用户名</span>
+          <input id="login-name" name="loginName" type="text" required maxlength="24" autocomplete="username" />
+        </label>
+        <label class="field">
+          <span>暗号</span>
+          <input id="login-secret" name="secret" type="password" required minlength="4" maxlength="64" autocomplete="current-password" />
+        </label>
+      </div>
+      <p id="birth-session" class="birth-session" hidden></p>
+      <div id="saved-natals" class="saved-natals" hidden></div>
+
+      <p id="birth-error" class="birth-error" hidden></p>
+      <div class="birth-actions">
+        <button id="birth-return" type="button">回来</button>
+        <button type="submit">凝本命灵</button>
+      </div>
+    </form>
+    <div id="spirit" class="spirit" hidden>
+      <canvas id="spirit-stage"></canvas>
+      <div class="spirit-copy">
+        <p class="spirit-kicker">本命灵</p>
+        <h2 id="spirit-title"></h2>
+        <p id="spirit-note">按你的人格凝成的星云。确认后进入七政。</p>
+        <div class="spirit-actions">
+          <button type="button" id="spirit-back">回去改</button>
+          <button type="button" id="spirit-go">确认，入七政</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/birth.ts"></script>
+  </body>
+</html>

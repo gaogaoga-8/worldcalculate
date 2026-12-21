@@ -1,6 +1,7 @@
 import type { Chart, PillarView } from "../bazi/chart";
 import { clockLabel } from "../bazi/chart";
 import { STEMS } from "../bazi/ganzhi";
+import { PALACE_NAME, PALACE_ORDER, type PalaceWeights } from "../bazi/palaces";
 import type { LitStar, PalaceId, StarLink } from "../galaxy";
 
 export type OracleKind = "thing" | "feeling" | "bond" | "chat";
@@ -138,7 +139,21 @@ export function offeredQuestion(
   return latest.trim().slice(0, 40);
 }
 
-const PLAIN_VOICE = "写给这个人自己看。先说这件事对他意味着什么，再说依据。命理词可以留，但每个词后面马上用一句日常的话翻译，不要连着堆格局、十神和古籍原文。不要讲课，不要列一二三四，不要小标题。用几段连贯的话。用连贯正文写，不要用 Markdown，不要出现星号、井号或标题符号，也不要加“由模型生成”之类的落款。";
+/**
+ * 清单卡：一句结论、几行要点、一行时机、一行当下可做的事。
+ * 用户反馈长段落读不下去，所以这里明确禁止写成大段散文。
+ */
+const CARD_VOICE = `按下面的清单卡写，只写这几块，顺序不要改：
+第一行：结论：……（一句话，二十字以内，说完就结束，不带任何命理术语）
+空一行，然后三到五行要点，每行都以「- 」开头，写成「- 顺什么：……」「- 忌什么：……」「- 做什么：……」「- 去哪里：……」「- 谁帮得上：……」这种形式，每行二十字以内，只写他看得懂的话。
+空一行：时机：……（一行，写具体年份或月份，没有把握就写大概哪一段）
+空一行：现在可以做：……（一行，一件立刻就能做的事）
+规矩：
+1. 不要写第二段散文，不要写开场白，不要写结尾总结。
+2. 不要出现四柱、十神、格局、大运、用神、身强身弱、空亡、体用这类词。实在要提，只写它对应的日常意思，比如「身偏弱」写「自己硬扛容易累」，「偏财」写「来得快的钱」。
+3. 不要用 Markdown 的星号、井号、编号列表，只用「- 」和中文冒号。
+4. 不要出现「由模型生成」之类的落款。
+5. 总共不超过三百字。`;
 
 export function liurenMessages(summary: string, now: Date, chart: Chart): OracleTurn[] {
   const week = "日一二三四五六"[now.getDay()];
@@ -146,11 +161,11 @@ export function liurenMessages(summary: string, now: Date, chart: Chart): Oracle
   return [
     {
       role: "user",
-      content: `用小六壬起这一课。用下面给出的设备当地时间，不要换算时区。测算：${summary}
+      content: `用小六壬起这一课，只用下面给出的设备当地时间，不要换算时区。测算：${summary}
 现在设备当地时间是${clock}。
 ${lockedChart(chart)}
-课名保留。起完之后用白话告诉对方：这件事大概怎样、更可能在什么时候、眼下可以怎么做。掌诀只作依据，不要写成教程。可以写时机和年限。
-${PLAIN_VOICE}`,
+这一课你自己心里起，不要解释掌诀，也不要教对方怎么起。
+${CARD_VOICE}`,
     },
   ];
 }
@@ -168,31 +183,77 @@ function acceptsReading(text: string): boolean {
 }
 
 const PALACE_TASK: Record<PalaceId, string> = {
-  ming: "命宫：先写这个人看起来是什么样，五官、身材、气质，有没有明显的痣或胎记。再写他平时怎么想、怎么反应、情绪来得快还是慢。然后用盘上已经给的身强身弱，说清他顺的是什么、忌的是什么，十神之间是帮他还是耗他。如果成格，说出格局名字，并马上说明这个格局在生活里是一种什么样的本事，层次高不高。接着写他最拿手的地方，以及容易栽的地方、可以怎么避开。",
-  health: "疾厄：只写身体。什么体质，哪一类不舒服更容易找上门，平时该注意哪里，作息和吃上可以怎么照顾自己。",
-  career: "官禄：事业会怎样起落，钱从哪里来，做什么工作更合适，去哪里更顺，会不会离开家乡或出国。贵人是什么样的人、大概什么时候出现。哪几年更顺、哪几年要收着，以及可以怎么躲。",
-  wealth: "财帛：钱怎么进来，存不存得住，投资是顺还是险，钱容易从哪里漏走，理财上可以靠哪一头。",
-  spouse: "夫妻：另一半看起来怎样、性格怎样、做什么的、家里大概什么样子、年龄是大一些还是小一些。大概在什么时候、什么场合遇见，相处是什么样，有什么要留心的。缘分深的话，用一句生活里的话带过，不要写成故事。",
-  child: "子女：孩子大概是什么样的人，可能有几个、更像男孩还是女孩，擅长什么，学习怎么样，和父母亲不亲。",
+  ming: "分析一下此人的八字格局和喜用神，人生经历用三四段故事来简单描述。",
+  health: "分析一下此人的身体与灾病：体质底子、容易往哪一类不舒服、保养与忌口、几场要紧的身体波折、时间节点。",
+  career: "分析此人的事业职业方向，职业晋升路径和地位，最高事业发展高度，贵人特点特征等，形成激情澎湃的爽文故事。",
+  wealth: "给出此生财富量级（百万、千万、亿万···）、房产流动资产海外资产、车子交通工具等等、主业副业财富占比、关键机遇和财富时间线。",
+  spouse: "分析一下此人的配偶，包括长相身材、性格能力、习惯爱好、相识方式地点场景、相恋故事、时间节点。",
+  child: "分析此人的子女缘：有无孩子、大概几个、气质性情、和父母亲疏、成长里几件要紧事，创造能力如何，有无才艺论文产品等等表达的特殊之处。",
 };
+
+const PALACE_VOICE = `按语义分段，段与段之间空一行。文字优美雅致。
+除标点外不要出现星号、井号，也不要出现两条短横线。
+不要写「此内容由ds生成」「由模型生成」这类落款。
+不要写「抱歉我不能回答」「我不会算命」。`;
 
 export function fateMessages(chart: Chart, question: string): OracleTurn[] {
   return [
     {
       role: "user",
-      content: `下面这张盘只供你心里对照，不要把命理词写进回答。不要出现四柱、十神、格局、大运、用神、身强身弱、正缘这些词。
+      content: `下面这张盘只供你心里对照。
 ${lockedChart(chart)}
 问题：${question}
-用这个人听得懂的话回答。分成三段，段与段之间空一行。第一段用两三句说这件事大概会怎样，第二段说一个大概的时间，第三段给一个现在就能做的小事。每段都短。不要用 Markdown，不要出现星号、井号或标题符号，也不要加落款。`,
+${CARD_VOICE}`,
     },
   ];
 }
 
 export function palaceMessages(chart: Chart, palace: PalaceId): OracleTurn[] {
+  const natal = palaceNatal(chart);
+  const jargon = palace === "ming"
+    ? "格局和喜用神可以写术语。人生故事写三四段。"
+    : "不要出现专业的八字术语，只用大白话。";
   return [
     {
       role: "user",
-      content: `你在给这个人讲下面这一颗星。盘已经算好，不要重排四柱、身强弱和十神。可以写时机、年限、正缘和相遇。只写这一颗，写完，不要带上别的星。\n${lockedChart(chart)}\n${PALACE_TASK[palace]}\n${PLAIN_VOICE}`,
+      content: `${natal}
+
+你是一个从业五十年的八字师傅，请根据这个八字（${palaceCite(chart)}）${PALACE_TASK[palace]}
+${jargon}
+${PALACE_VOICE}`,
+    },
+  ];
+}
+
+/**
+ * 此生最重的课题：轻重和牵连都由 weighPalaces 按盘算好，模型只把它们说成人话。
+ * 数字不交给模型，同一张盘每次进来看到的六边形都一样。
+ */
+export function themeMessages(chart: Chart, weights: PalaceWeights): OracleTurn[] {
+  const scores = PALACE_ORDER.map(
+    (key) => `${PALACE_NAME[key]} ${weights.scores[key]}（${weights.because[key].join("，")}）`,
+  ).join("\n");
+  const links = weights.links.length
+    ? weights.links
+        .map((link) => `${link.rule}：${PALACE_NAME[link.from]} ${link.kind === "同" ? "连着" : link.kind} ${PALACE_NAME[link.to]}`)
+        .join("\n")
+    : "这张盘里六宫各走各的，没有明显的牵连。";
+  const top = PALACE_NAME[weights.top];
+  return [
+    {
+      role: "user",
+      content: `八字 ${palaceBazi(chart)}
+性别 ${palaceGender(chart)}
+
+下面是按这张盘算好的六宫轻重（0 到 100）和宫与宫之间的牵连。数值和结论已经定了，你不要改动，也不要自己另排轻重。
+${scores}
+最重的一宫：${top}
+牵连：
+${links}
+
+你是一个从业五十年的八字师傅。请只做解读：用三到四句话告诉他，为什么「${top}」是他这一生最重的课题，它又和哪几宫牵在一起。
+只写一段，不超过一百二十字。不要出现数字、百分比，不要出现专业的八字术语，只用大白话。
+${PALACE_VOICE}`,
     },
   ];
 }
@@ -202,7 +263,12 @@ export function plainReading(raw: string): string {
   text = text.replace(/[*]{1,3}([^*\n]+)[*]{1,3}/g, "$1");
   text = text.replace(/^#{1,6}\s*/gm, "");
   text = text.replace(/[*#]+/g, "");
-  text = text.replace(/^[ \t]*[-—]{3,}[ \t]*$/gm, "");
+  text = text.replace(/^[ \t]*[-—_]{2,}[ \t]*$/gm, "");
+  text = text.replace(/--+/g, "");
+  text = text.replace(/此内容由\s*d[sS]\s*生成/gi, "");
+  text = text.replace(/由(?:DeepSeek|deepseek|深度求索|模型|ds|DS)生成/gi, "");
+  text = text.replace(/抱歉[，,]?我不能回答[。.]?/g, "");
+  text = text.replace(/我不会算命[。.]?/g, "");
   text = text.replace(/(?:^|\n)\s*[—\-·.。\s]*以上[\s\S]{0,80}$/u, (block) => (
     /生成|DeepSeek|deepseek|模型|人工智能|深度求索/i.test(block) ? "" : block
   ));
@@ -216,12 +282,42 @@ function pillarLine(pillar: PillarView): string {
 }
 
 function dayunLine(chart: Chart): string {
+  return palaceDayun(chart);
+}
+
+function palaceBazi(chart: Chart): string {
+  return chart.pillars.map((pillar) => (pillar.missing ? "时柱未知" : pillar.text)).join(" ");
+}
+
+function palaceGender(chart: Chart): string {
+  return chart.person.gender === "female" ? "女" : "男";
+}
+
+function palaceDayun(chart: Chart): string {
+  const child = chart.dayun.childhood;
+  const tong = `童限（${child.startYear}年${child.startMonth}月至${child.endYear}年${child.endMonth}月）`;
   const steps = chart.dayun.steps;
-  if (!steps.length) return "未排";
-  return steps
+  if (!steps.length) return tong;
+  const yun = steps
     .map((step, index) => {
-      const end = steps[index + 1] ? String(steps[index + 1].startYear) : "今";
-      return `${step.text}（${step.startYear}-${end}）`;
+      const end = steps[index + 1] ? steps[index + 1].startYear : step.startYear + 10;
+      return `${step.text}（${step.startYear}年至${end}年）`;
     })
     .join("、");
+  return `${tong}、${yun}`;
+}
+
+function palaceFlowYears(chart: Chart): string {
+  return chart.flowYears.map((item) => `${item.year}${item.text}`).join(" ");
+}
+
+function palaceNatal(chart: Chart): string {
+  return `八字 ${palaceBazi(chart)}
+性别 ${palaceGender(chart)}
+大运 ${palaceDayun(chart)}
+流年 ${palaceFlowYears(chart)}`;
+}
+
+function palaceCite(chart: Chart): string {
+  return `${palaceBazi(chart)}，${palaceGender(chart)}，${palaceDayun(chart)}`;
 }

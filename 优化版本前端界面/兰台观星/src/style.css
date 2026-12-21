@@ -1,0 +1,711 @@
+@import "./gate.css";
+
+:root {
+  color-scheme: dark;
+  --bg: #0b0d16;
+  /* Both are written by the page each frame: dark ink at dusk, pale gold after dark. */
+  --ink: 44 25 12;
+  --halo: 255 238 205;
+  --gold: 214 170 96;
+  --seal: #a3271b;
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --kai: "STKaiti", "KaiTi", "Kaiti SC", "楷体", "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --pad: clamp(1.1rem, 3.4vw, 4.5rem);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+}
+
+/* One fluid unit drives every size, so a 13" laptop and a 4K wall keep the same proportions. */
+html {
+  font-size: clamp(13px, calc(0.42vw + 0.5vh + 3px), 30px);
+  background: var(--bg);
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  html {
+    font-size: 15px;
+  }
+
+  .film-hint {
+    white-space: normal;
+    max-width: min(14rem, 72vw);
+    letter-spacing: 0.14em;
+    text-align: center;
+  }
+
+  #stage,
+  body.film.is-live-film #source {
+    height: 100svh;
+    height: 100dvh;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: rgb(var(--ink));
+  font-family: var(--serif);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+body.film {
+  --ink: 232 222 200;
+  --halo: 3 5 12;
+  scrollbar-width: none;
+}
+
+body.film::-webkit-scrollbar {
+  display: none;
+}
+
+/* The only words on the film: a small 观星, sitting just off the moon. */
+#star-hot {
+  position: fixed;
+  z-index: 22;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: max-content;
+  height: max-content;
+  padding: 1.5rem 1.7rem;
+  pointer-events: none;
+}
+
+#star-hot.is-ready {
+  pointer-events: auto;
+}
+
+#star-hot.is-peeking ~ .film-hint,
+body.film:has(#star-hot.is-peeking) .film-hint {
+  opacity: 0;
+}
+
+#star-peek {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  z-index: 1;
+  width: min(16.8rem, 34vw);
+  height: min(13.6rem, 30vh);
+  overflow: hidden;
+  background: transparent;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(52%, -86%);
+  -webkit-mask-image: radial-gradient(ellipse 68% 64% at 50% 48%, #000 10%, #000 40%, transparent 74%);
+  mask-image: radial-gradient(ellipse 68% 64% at 50% 48%, #000 10%, #000 40%, transparent 74%);
+  transition: opacity 0.4s ease;
+}
+
+#star-hot.is-peeking #star-peek {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#star-peek canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.star-entry {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  left: 0;
+  min-width: 2.6rem;
+  min-height: 2.6rem;
+  writing-mode: vertical-rl;
+  font-family: var(--kai);
+  font-size: clamp(0.7rem, 0.5vw + 0.48rem, 0.92rem);
+  font-weight: 400;
+  letter-spacing: 0.38em;
+  line-height: 1.05;
+  color: rgb(236 228 210 / 0.72);
+  text-shadow:
+    0 0 0.45em rgb(6 8 20 / 0.85),
+    0 0 1.1em rgb(170 190 255 / 0.18);
+  background: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: color 0.45s ease, opacity 0.8s ease, letter-spacing 0.45s ease;
+}
+
+#star-hot .star-entry {
+  position: relative;
+  top: auto;
+  left: auto;
+  z-index: 2;
+}
+
+#star-hot.is-ready .star-entry {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.film-hint {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  left: 0;
+  margin: 0;
+  max-width: min(22rem, 56vw);
+  white-space: nowrap;
+  font-family: var(--kai);
+  font-size: clamp(0.72rem, 0.55vw + 0.58rem, 0.9rem);
+  letter-spacing: 0.22em;
+  line-height: 1.4;
+  color: rgb(236 228 210 / 0.82);
+  text-shadow:
+    0 0 0.45em rgb(6 8 20 / 0.95),
+    0 0 1.1em rgb(6 8 20 / 0.85);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.1s ease;
+}
+
+.film-hint.is-ready {
+  opacity: 1;
+}
+
+.star-entry.is-ready {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.star-entry:hover,
+.star-entry:focus-visible {
+  color: rgb(255 248 232 / 0.94);
+  letter-spacing: 0.5em;
+}
+
+.star-entry:focus-visible {
+  outline: none;
+}
+
+#source {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.film.is-live-film #source {
+  inset: 0;
+  z-index: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
+  opacity: 1;
+  object-fit: cover;
+  object-position: 36% 58%;
+  background: #070814;
+}
+
+body.film.is-live-film #stage {
+  display: none;
+}
+
+button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 1px solid rgb(var(--gold));
+  outline-offset: 0.3rem;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+#stage {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 100vh;
+  /* The largest viewport: the canvas is not reallocated when a phone's address bar slides. */
+  height: 100lvh;
+  display: block;
+}
+
+#track {
+  height: 420vh;
+  height: 420lvh;
+}
+
+body.film #track {
+  /* Six seconds of push, stretched so the wheel feels like a slow dolly. */
+  height: 340vh;
+  height: 340lvh;
+}
+
+/* ---- top bar: seal and the hour ---------------------------------------------- */
+
+.bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: calc(var(--pad) * 0.7) var(--pad);
+  pointer-events: none;
+}
+
+.seal {
+  pointer-events: auto;
+  display: grid;
+  grid-auto-flow: column;
+  direction: rtl;
+  gap: 0.05rem;
+  padding: 0.34rem 0.3rem;
+  border-radius: 0.16rem;
+  background: var(--seal);
+  color: #f7e7c9;
+  font-family: var(--kai);
+  font-size: 0.95rem;
+  line-height: 1.08;
+  box-shadow: inset 0 0 0 1px rgb(247 231 201 / 0.5), 0 0 1.2rem rgb(0 0 0 / 0.18);
+}
+
+.seal span {
+  writing-mode: vertical-rl;
+  direction: ltr;
+}
+
+.hour {
+  display: flex;
+  writing-mode: vertical-rl;
+  align-items: flex-start;
+  gap: 0.45rem;
+  text-shadow: 0 0 1.4em rgb(var(--halo) / 0.6);
+}
+
+.hour b {
+  font-family: var(--kai);
+  font-size: 1.35rem;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+}
+
+.hour i {
+  padding-top: 0.2rem;
+  font-style: normal;
+  font-size: 0.72rem;
+  letter-spacing: 0.4em;
+  opacity: 0.68;
+}
+
+/* ---- the three acts: upright text, as on a hanging scroll ----------------------- */
+
+.act {
+  position: fixed;
+  z-index: 10;
+  display: flex;
+  /* In upright text the block axis runs right to left, so "column" lays the lines side by side. */
+  flex-direction: column;
+  writing-mode: vertical-rl;
+  align-items: flex-start;
+  gap: 1.05rem;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(var(--shift, 0));
+  pointer-events: none;
+  text-shadow: 0 0 1.5em rgb(var(--halo) / 0.72), 0 0 0.4em rgb(var(--halo) / 0.4);
+  will-change: opacity, transform;
+}
+
+.act h1,
+.act h2 {
+  font-family: var(--kai);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.act h1 {
+  font-size: max(3rem, min(9vh, 7vw));
+  letter-spacing: 0.16em;
+}
+
+.act h2 {
+  font-size: max(2.3rem, min(6.4vh, 5vw));
+  letter-spacing: 0.2em;
+}
+
+.act p {
+  padding-top: 0.5rem;
+  font-size: 1.02rem;
+  letter-spacing: 0.42em;
+  opacity: 0.86;
+}
+
+.act .act__note {
+  font-size: 0.82rem;
+  opacity: 0.62;
+}
+
+.act--rise {
+  top: 17vh;
+  left: calc(var(--pad) + 3.2rem);
+}
+
+/* Placed from the page script: inside the gate, left of the moon. */
+.act--gate {
+  top: 22vh;
+  left: 40vw;
+  translate: -100% 0;
+}
+
+.act--stars,
+.act--start {
+  top: 19vh;
+  left: calc(var(--pad) + 0.6rem);
+}
+
+.act--start {
+  opacity: 1;
+}
+
+.act--end {
+  top: 19vh;
+  left: calc(var(--pad) + 0.6rem);
+}
+
+.load {
+  position: fixed;
+  inset: auto var(--pad) calc(var(--pad) * 0.62) auto;
+  z-index: 40;
+  font-family: var(--kai);
+  font-size: 0.82rem;
+  letter-spacing: 0.42em;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* ---- named stars ---------------------------------------------------------------- */
+
+#labels {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  color: rgb(244 229 196);
+}
+
+.tag.is-live {
+  pointer-events: auto;
+}
+
+/* The hit area is the star itself; the name hangs below it. */
+.tag i {
+  position: absolute;
+  top: -1.3rem;
+  left: -1.3rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+}
+
+.tag span {
+  position: absolute;
+  top: 1.05rem;
+  left: -0.5rem;
+  writing-mode: vertical-rl;
+  font-family: var(--kai);
+  font-size: 1rem;
+  letter-spacing: 0.3em;
+  white-space: nowrap;
+  opacity: 0.74;
+  text-shadow: 0 0 0.35em rgb(3 5 12), 0 0 0.9em rgb(3 5 12 / 0.9);
+  transition: opacity 0.3s, color 0.3s;
+}
+
+.tag--self span {
+  font-size: 1.16rem;
+}
+
+.tag--above span {
+  top: auto;
+  bottom: 1.05rem;
+}
+
+.is-narrow .tag span {
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+}
+
+.is-narrow .tag i {
+  top: -1rem;
+  left: -1rem;
+  width: 2rem;
+  height: 2rem;
+}
+
+.tag:hover span,
+.tag.is-lit span {
+  opacity: 1;
+  color: rgb(255 226 160);
+}
+
+/* ---- the reading scroll ----------------------------------------------------------- */
+
+.scroll {
+  position: fixed;
+  z-index: 30;
+  top: 50%;
+  right: var(--pad);
+  height: min(27rem, 66vh);
+  display: flex;
+  flex-direction: column;
+  writing-mode: vertical-rl;
+  align-items: flex-start;
+  gap: 1.5rem;
+  white-space: nowrap;
+  padding: 2.4rem 1.7rem 2rem;
+  color: rgb(244 229 196);
+  background: linear-gradient(90deg, rgb(9 11 20 / 0.78), rgb(14 16 28 / 0.62));
+  border-block: 0.32rem solid transparent;
+  border-image: linear-gradient(90deg, rgb(120 88 44), rgb(236 196 120), rgb(120 88 44)) 1;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  transform: translate(1.2rem, -50%);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.scroll.is-open {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+.scroll h3 {
+  font-family: var(--kai);
+  font-size: 2.5rem;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  line-height: 1;
+  color: rgb(255 226 160);
+}
+
+.scroll__line {
+  font-size: 0.98rem;
+  letter-spacing: 0.3em;
+  opacity: 0.9;
+}
+
+.scroll ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding-inline-start: 0.2rem;
+  list-style: none;
+  font-size: 0.86rem;
+  letter-spacing: 0.26em;
+  opacity: 0.66;
+}
+
+.scroll li::before {
+  content: "·";
+  padding-bottom: 0.3rem;
+  color: rgb(var(--gold));
+}
+
+.scroll__close {
+  position: absolute;
+  bottom: 0.7rem;
+  left: 0.7rem;
+  writing-mode: horizontal-tb;
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  opacity: 0.55;
+}
+
+.scroll__close:hover {
+  opacity: 1;
+}
+
+/* ---- rail and hint ----------------------------------------------------------------- */
+
+.rail {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: calc(var(--pad) * 0.55);
+  display: flex;
+  gap: 2.4rem;
+  transform: translateX(-50%);
+  text-shadow: 0 0 1.2em rgb(var(--halo) / 0.7);
+}
+
+.rail button {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.4rem 0.2rem;
+  white-space: nowrap;
+  opacity: 0.46;
+  transition: opacity 0.4s;
+}
+
+.rail b {
+  font-family: var(--kai);
+  font-size: 1.05rem;
+  font-weight: 400;
+}
+
+.rail span {
+  font-size: 0.74rem;
+  letter-spacing: 0.34em;
+}
+
+.rail button:hover,
+.rail button.is-current {
+  opacity: 1;
+}
+
+.rail button.is-current {
+  box-shadow: 0 1px 0 rgb(var(--ink) / 0.6);
+}
+
+.hint {
+  position: fixed;
+  z-index: 20;
+  right: var(--pad);
+  bottom: calc(var(--pad) * 0.62);
+  display: flex;
+  gap: 1.4rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.24em;
+  opacity: 0.56;
+  pointer-events: none;
+  text-shadow: 0 0 1.2em rgb(var(--halo) / 0.7);
+}
+
+#hud {
+  position: fixed;
+  z-index: 40;
+  left: var(--pad);
+  bottom: calc(var(--pad) * 0.6);
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.2rem;
+  background: rgb(0 0 0 / 0.55);
+  color: #e9e2d2;
+  font: 0.68rem/1.4 "Cascadia Mono", Consolas, monospace;
+}
+
+#fallback {
+  position: fixed;
+  inset: auto 0 12vh 0;
+  z-index: 40;
+  text-align: center;
+  font-size: 0.9rem;
+  color: rgb(244 229 196);
+}
+
+.no-webgl {
+  --ink: 244 229 196;
+  --halo: 3 5 12;
+  background: radial-gradient(120% 90% at 50% 8%, #3a2c33, #0b0d16 70%);
+}
+
+.no-webgl #stage {
+  display: none;
+}
+
+/* ---- tall screens -------------------------------------------------------------------- */
+
+/* Clear of the vermilion wall, which takes the left quarter of a tall screen. */
+.is-narrow .act--gate {
+  top: 15vh;
+  left: 36vw;
+  translate: none;
+}
+
+.is-narrow .act--rise,
+.is-narrow .act--stars,
+.is-narrow .act--start,
+.is-narrow .act--end {
+  top: 15vh;
+  left: calc(var(--pad) + 2.6rem);
+}
+
+/* Below the coffered ceiling, which fills the top of a tall screen. */
+.is-narrow .act--rise {
+  top: 31vh;
+}
+
+.is-narrow .hint {
+  display: none;
+}
+
+.is-narrow .rail {
+  gap: 1.5rem;
+}
+
+.is-narrow .scroll {
+  top: auto;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: min(17rem, 42vh);
+  justify-content: flex-start;
+  padding: 1.6rem 1.4rem 1.4rem;
+  transform: translateY(1.2rem);
+}
+
+.is-narrow .scroll.is-open {
+  transform: none;
+}
+
+@media (hover: none) {
+  .hint [data-cursor] {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll,
+  .tag span,
+  .rail button {
+    transition: none;
+  }
+}

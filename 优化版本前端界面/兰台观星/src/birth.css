@@ -1,0 +1,335 @@
+@import "./gate.css";
+
+:root {
+  color-scheme: dark;
+  --bg: #070814;
+  --ink: 232 222 200;
+  --gold: 214 170 96;
+  --kai: "STKaiti", "KaiTi", "Kaiti SC", "楷体", "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --pad: clamp(1.1rem, 3.4vw, 4.5rem);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+}
+
+html {
+  font-size: clamp(13px, calc(0.42vw + 0.5vh + 3px), 30px);
+  background: var(--bg);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body.birth {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100lvh;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: calc(var(--pad) * 1.4 + var(--safe-t)) calc(var(--pad) + var(--safe-r))
+    calc(var(--pad) * 1.2 + var(--safe-b)) calc(var(--pad) + var(--safe-l));
+  background:
+    radial-gradient(80% 60% at 50% 0%, rgb(28 32 58 / 0.55), transparent 62%),
+    var(--bg);
+  color: rgb(var(--ink));
+  font-family: var(--serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+.birth-back {
+  position: fixed;
+  top: calc(var(--pad) * 0.7 + var(--safe-t));
+  left: calc(var(--pad) + var(--safe-l));
+  writing-mode: vertical-rl;
+  font-family: var(--kai);
+  font-size: 0.86rem;
+  letter-spacing: 0.38em;
+  color: rgb(236 228 210 / 0.72);
+  text-decoration: none;
+}
+
+.birth-back:hover,
+.birth-back:focus-visible {
+  color: rgb(255 248 232 / 0.94);
+}
+
+.birth-sheet {
+  width: min(36rem, 100%);
+  display: grid;
+  gap: 0.95rem;
+  padding: 2.1rem 1.8rem 1.7rem;
+  background: rgb(9 11 22 / 0.72);
+  border: 1px solid rgb(214 170 96 / 0.22);
+  box-shadow: 0 1.6rem 4rem rgb(0 0 0 / 0.35);
+}
+
+.birth-sheet header {
+  display: grid;
+  gap: 0.28rem;
+  margin-bottom: 0.4rem;
+}
+
+.birth-kicker {
+  margin: 0;
+  font-family: var(--kai);
+  font-size: 0.78rem;
+  letter-spacing: 0.42em;
+  opacity: 0.62;
+}
+
+.birth-sheet h1 {
+  margin: 0;
+  font-family: var(--kai);
+  font-size: 1.8rem;
+  font-weight: 400;
+  letter-spacing: 0.42em;
+}
+
+.field,
+.gender {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.field span,
+.gender legend {
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  opacity: 0.7;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.row.pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.gender {
+  grid-template-columns: auto auto;
+  align-items: center;
+}
+
+.gender legend {
+  grid-column: 1 / -1;
+  padding: 0;
+}
+
+.gender label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--kai);
+  letter-spacing: 0.18em;
+}
+
+input[type="text"],
+input[type="password"],
+select {
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border: 0;
+  border-bottom: 1px solid rgb(232 222 200 / 0.28);
+  background: transparent;
+  color: rgb(var(--ink));
+  font: inherit;
+  border-radius: 0;
+}
+
+select {
+  appearance: none;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+select:focus {
+  outline: none;
+  border-bottom-color: rgb(var(--gold));
+}
+
+select:disabled {
+  opacity: 0.4;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  letter-spacing: 0.12em;
+  opacity: 0.86;
+}
+
+.birth-error {
+  margin: 0;
+  min-height: 1.2em;
+  font-size: 0.82rem;
+  color: rgb(232 176 150);
+}
+
+.birth-keep,
+.birth-session {
+  margin: 0.4rem 0 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  opacity: 0.62;
+}
+
+.saved-natals {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.saved-natals button {
+  justify-self: start;
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  color: rgb(232 222 200 / 0.86);
+  font-family: var(--kai);
+  font-size: 0.9rem;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.saved-natals button:hover {
+  color: rgb(255 226 160);
+}
+
+.birth-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1.2rem;
+  margin-top: 0.4rem;
+}
+
+.birth-sheet button[type="submit"],
+.birth-sheet #birth-return {
+  padding: 0.45rem 0.1rem;
+  border: 0;
+  border-bottom: 1px solid rgb(var(--gold) / 0.7);
+  background: none;
+  color: rgb(255 226 160);
+  font-family: var(--kai);
+  font-size: 1.05rem;
+  letter-spacing: 0.36em;
+  cursor: pointer;
+}
+
+.birth-sheet #birth-return {
+  border-bottom-color: rgb(232 222 200 / 0.28);
+  color: rgb(232 222 200 / 0.78);
+}
+
+.birth-sheet button[type="submit"]:hover,
+.birth-sheet button[type="submit"]:focus-visible {
+  color: rgb(255 244 214);
+}
+
+.spirit {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  z-index: 40;
+  background: #05060c;
+}
+
+.spirit[hidden] {
+  display: none;
+}
+
+#spirit-stage {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+#spirit-stage:active {
+  cursor: grabbing;
+}
+
+.spirit-copy {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+  padding: 2.4rem calc(var(--pad) + var(--safe-r)) calc(1.6rem + var(--safe-b)) calc(var(--pad) + var(--safe-l));
+  background: linear-gradient(to top, rgb(5 6 12 / 0.96) 18%, rgb(5 6 12 / 0.55) 70%, transparent);
+  pointer-events: none;
+}
+
+.spirit-kicker {
+  margin: 0;
+  font-family: var(--kai);
+  font-size: 0.78rem;
+  letter-spacing: 0.42em;
+  opacity: 0.62;
+}
+
+.spirit-copy h2 {
+  margin: 0;
+  font-family: var(--kai);
+  font-size: 1.6rem;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+}
+
+#spirit-note {
+  margin: 0.15rem 0 0.6rem;
+  max-width: 22rem;
+  font-size: 0.86rem;
+  letter-spacing: 0.08em;
+  opacity: 0.72;
+}
+
+.spirit-actions {
+  display: flex;
+  gap: 1.3rem;
+  pointer-events: auto;
+}
+
+.spirit-actions button {
+  padding: 0.4rem 0.1rem;
+  border: 0;
+  border-bottom: 1px solid rgb(var(--gold) / 0.7);
+  background: none;
+  color: rgb(255 226 160);
+  font-family: var(--kai);
+  font-size: 1.02rem;
+  letter-spacing: 0.32em;
+  cursor: pointer;
+}
+
+.spirit-actions #spirit-back {
+  border-bottom-color: rgb(232 222 200 / 0.28);
+  color: rgb(232 222 200 / 0.78);
+}
+
+@media (max-width: 640px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+}

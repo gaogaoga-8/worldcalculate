@@ -53,6 +53,20 @@ export type DayunStep = {
   startMonth: number;
 };
 
+export type DayunChildhood = {
+  startYear: number;
+  startMonth: number;
+  endYear: number;
+  endMonth: number;
+};
+
+export type FlowYear = {
+  year: number;
+  text: string;
+};
+
+const LIFE_YEARS = 100;
+
 export type Chart = {
   person: Person;
   pillars: PillarView[];
@@ -78,9 +92,11 @@ export type Chart = {
     startYears: number;
     startMonths: number;
     startDays: number;
+    childhood: DayunChildhood;
     steps: DayunStep[];
   };
   flowYear: string;
+  flowYears: FlowYear[];
 };
 
 export type ChartOptions = {
@@ -190,6 +206,7 @@ export function buildChart(person: Person, options: ChartOptions): Chart {
   const dayun = buildDayun(person, yearPillar.stem, monthPillar, around, birthUtc);
   const now = options.now ?? new Date();
   const flow = flowYearLabel(now);
+  const flowYears = buildFlowYears(civil.year, LIFE_YEARS);
 
   const trueLabel =
     person.hourUnknown || civil.hour == null
@@ -217,6 +234,7 @@ export function buildChart(person: Person, options: ChartOptions): Chart {
     voidBranch: voidBranches(dayIdx),
     dayun,
     flowYear: flow,
+    flowYears,
   };
 }
 
@@ -281,7 +299,8 @@ function buildDayun(
   const steps: DayunStep[] = [];
   let stem = month.stem;
   let branch = month.branch;
-  for (let i = 0; i < 8; i++) {
+  const lifeMonths = LIFE_YEARS * 12;
+  for (let i = 0; startAgeMonths + i * 120 < lifeMonths; i++) {
     if (forward) {
       stem = (stem + 1) % 10;
       branch = (branch + 1) % 12;
@@ -300,7 +319,28 @@ function buildDayun(
       startMonth: start.month,
     });
   }
-  return { forward, yangYear, startYears: years, startMonths: months, startDays: days, steps };
+  const first = steps[0];
+  const childhood: DayunChildhood = {
+    startYear: person.time.year,
+    startMonth: person.time.month,
+    endYear: first?.startYear ?? person.time.year,
+    endMonth: first?.startMonth ?? person.time.month,
+  };
+  return { forward, yangYear, startYears: years, startMonths: months, startDays: days, childhood, steps };
+}
+
+/** 公历年对应的流年干支，立春换年之前的叫法也按这一年排，所有人同一套。 */
+export function calendarFlowYear(year: number): string {
+  const idx = splitIndex(yearIndex(year));
+  return pillarText(idx.stem, idx.branch);
+}
+
+function buildFlowYears(birthYear: number, years: number): FlowYear[] {
+  const list: FlowYear[] = [];
+  for (let year = birthYear; year <= birthYear + years; year++) {
+    list.push({ year, text: calendarFlowYear(year) });
+  }
+  return list;
 }
 
 function addMonths(year: number, month: number, add: number): { year: number; month: number } {
