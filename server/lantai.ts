@@ -3,7 +3,7 @@ import { createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { Plugin } from "vite";
+import type { Plugin, PreviewServer, ViteDevServer } from "vite";
 
 const DAY = 86400000;
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");
@@ -495,10 +495,7 @@ async function readJson(req: IncomingMessage, max = 8000): Promise<Record<string
 }
 
 export function lantaiPlugin(): Plugin {
-  const attach = (server: {
-    middlewares: { use: (path: string, fn: (req: IncomingMessage, res: ServerResponse, next: () => void) => void) => void };
-    httpServer?: { once: (event: string, fn: () => void) => void };
-  }) => {
+  const attach = (server: ViteDevServer | PreviewServer) => {
     const service = createLantai();
     server.middlewares.use("/api/lantai", (req, res, next) => void service.handle(req, res, next));
     server.httpServer?.once("close", service.close);
